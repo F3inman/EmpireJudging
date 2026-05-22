@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Имперский судебный отчёт</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 2rem;
+            max-width: 1100px;
+            margin: auto;
+            font-size: 15px;
+        }
+        h1, h2 {
+            font-weight: 500;
+            border-bottom: 1px solid #aaa;
+            padding-bottom: 0.2rem;
+            margin: 2rem 0 1rem;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .case-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .case-info .case-title-label {
+            flex: 1 1 100%;
+        }
+        .case-info label {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.9rem;
+            flex: 1 1 180px;
+        }
+        .case-info input {
+            margin-top: 0.2rem;
+            padding: 0.4rem 0.5rem;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+            font-size: 1rem;
+        }
+
+        .witness-block {
+            margin: 0.5rem 0 1rem;
+        }
+        .witness-block .add-witness {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .witness-block input {
+            flex: 1;
+            padding: 0.4rem;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+        }
+        .witness-list {
+            list-style: none;
+            margin-top: 0.3rem;
+        }
+        .witness-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.2rem 0;
+        }
+
+        button {
+            background: #e0e0e0;
+            border: 1px solid #999;
+            color: #333;
+            padding: 0.4rem 1rem;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        button:hover {
+            background: #ccc;
+        }
+        button.remove-btn {
+            background: none;
+            border: none;
+            color: #c00;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            font-weight: bold;
+        }
+        button.remove-btn:hover {
+            color: #900;
+        }
+
+        .wizard {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 2px;
+        }
+        .wizard .step-title {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .wizard .field-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+            margin: 0.5rem 0;
+        }
+        .wizard select, .wizard input {
+            padding: 0.3rem;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+            font-size: 0.95rem;
+        }
+        .wizard .radio-group {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .wizard .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: #fff;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 0.5rem;
+            vertical-align: top;
+        }
+        th {
+            background: #eee;
+            font-weight: 500;
+        }
+        td.remove-cell {
+            text-align: center;
+            border: none;
+            background: #fff;
+            width: 2rem;
+        }
+
+        .total-section {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 1rem;
+            margin: 1.5rem 0;
+        }
+        .total-section label {
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+        .total-section input, .total-section textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #bbb;
+            border-radius: 2px;
+        }
+        #generateBtn {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            margin: 2rem 0;
+        }
+
+        .placeholder-option {
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <h1>Судебный отчёт Империи</h1>
+
+    <div class="case-info">
+        <label class="case-title-label">Название дела <input type="text" id="caseTitle" placeholder="Дело №..."></label>
+        <label>Номер судьи <input type="text" id="judgeNumber" placeholder="№ судьи"></label>
+        <label>Номер прокурора <input type="text" id="prosecutorNumber" placeholder="№ прокурора"></label>
+        <label>Номер адвоката защиты <input type="text" id="defenseNumber" placeholder="№ адвоката"></label>
+        <label>Номер подсудимого <input type="text" id="defendantNumber" placeholder="№ подсудимого"></label>
+    </div>
+
+    <div class="witness-block">
+        <strong>Свидетели</strong> (укажите номер свидетеля)
+        <div class="add-witness">
+            <input type="text" id="witnessInput" placeholder="Номер свидетеля">
+            <button id="addWitnessBtn">Добавить</button>
+        </div>
+        <ul class="witness-list" id="witnessList"></ul>
+    </div>
+
+    <h2>Доказательства</h2>
+    <div class="wizard" id="evidenceWizard">
+        <div class="step-title">Новое доказательство</div>
+        <div class="field-group">
+            <select id="evType">
+                <!-- заполняется динамически -->
+            </select>
+            <input type="text" id="evDescription" placeholder="Описание" style="flex:2">
+            <select id="evProposed"></select>
+            <button id="addEvidenceBtn">Добавить</button>
+        </div>
+    </div>
+    <table id="evidenceTable">
+        <thead><tr><th>Тип</th><th>Описание</th><th>Кем предложено</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Обвинения</h2>
+    <div class="wizard" id="articleWizard">
+        <div class="step-title" id="articleStepTitle">Шаг 1: Закон и УТ</div>
+        <div id="articleStep1" class="field-group">
+            <input type="text" id="artLaw" placeholder="Закон (УК ВИ 3.2, Закон №4...)" style="flex:2">
+            <input type="number" id="artSeverity" placeholder="УТ" min="1" style="width:80px">
+            <button id="artNextTo2">Далее</button>
+        </div>
+        <div id="articleStep2" class="hidden">
+            <div class="field-group">
+                <label>Вердикт:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="artVerdict" value="guilty"> Виновен</label>
+                    <label><input type="radio" name="artVerdict" value="notGuilty"> Невиновен</label>
+                </div>
+                <label style="margin-left:1rem">Роль при соучастии:</label>
+                <select id="artRole">
+                    <option value="">-- Не указана --</option>
+                    <option>Исполнитель</option>
+                    <option>Пособник</option>
+                    <option>Подстрекатель</option>
+                    <option>Организатор</option>
+                </select>
+                <button id="artBack1">Назад</button>
+                <button id="artNextTo3">Далее</button>
+            </div>
+        </div>
+        <div id="articleStep3" class="hidden">
+            <div class="field-group" id="artGuiltyReason">
+                <label>Доказательство:</label>
+                <select id="artGuiltyEvidence"></select>
+            </div>
+            <div class="field-group" id="artNotGuiltyReason" style="align-items:center">
+                <label style="margin-right:0.5rem">Причина:</label>
+                <label><input type="radio" name="artNotGuilty" value="lack"> Ввиду отсутствия доказательств</label>
+                <select id="artNotGuiltyEvidence" style="margin:0 0.5rem"></select>
+                <label><input type="radio" name="artNotGuilty" value="evidence"> На основании доказательства</label>
+            </div>
+            <div class="field-group">
+                <button id="artBack2">Назад</button>
+                <button id="addArticleBtn">Добавить обвинение</button>
+            </div>
+        </div>
+    </div>
+    <table id="articleTable">
+        <thead><tr><th>№</th><th>Закон</th><th>УТ</th><th>Роль</th><th>Вердикт</th><th>Основание</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Модификаторы наказания</h2>
+    <div class="wizard" id="modifierWizard">
+        <div class="step-title" id="modStepTitle">Шаг 1: Данные модификатора</div>
+        <div id="modStep1" class="field-group">
+            <input type="text" id="modDesc" placeholder="Описание модификатора">
+            <select id="modProposedBy">
+                <option value="">Кем предложен</option>
+                <option id="modPropProsecutor">Прокурор</option>
+                <option id="modPropDefense">Адвокат защиты</option>
+            </select>
+            <select id="modGroup">
+                <option value="">Группа</option>
+                <option value="A">А</option>
+                <option value="B">Б</option>
+            </select>
+            <button id="modNextTo2">Далее</button>
+        </div>
+        <div id="modStep2" class="hidden">
+            <div class="field-group">
+                <label>Решение:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="modDecision" value="accepted"> Принять</label>
+                    <label><input type="radio" name="modDecision" value="rejected"> Отклонить</label>
+                </div>
+                <button id="modBack1">Назад</button>
+                <button id="modNextTo3">Далее</button>
+            </div>
+        </div>
+        <div id="modStep3" class="hidden">
+            <div id="modArticleCheckboxesWrapper" class="hidden">
+                <div class="field-group">
+                    <label>Применить к статьям:</label>
+                    <div id="modArticleCheckboxes"></div>
+                </div>
+            </div>
+            <div id="modReasonBlock" class="field-group" style="align-items:center">
+                <!-- содержимое меняется динамически -->
+            </div>
+            <div class="field-group">
+                <button id="modBack2">Назад</button>
+                <button id="addModifierBtn">Добавить модификатор</button>
+            </div>
+        </div>
+    </div>
+    <table id="modifierTable">
+        <thead><tr><th>Описание</th><th>Кем предложен</th><th>Группа</th><th>Решение</th><th>Применён к</th><th>Основание</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Итоговое решение</h2>
+    <div class="total-section">
+        <label>Суммарный уровень тяжести <input type="number" id="totalSeverity" min="0" value="0"></label>
+        <label>Наказание <textarea id="punishment" rows="3"></textarea></label>
+    </div>
+    <button id="generateBtn">Скачать отчёт (TXT)</button>
+
+    <script>
+        (function() {
+            // Данные
+            let witnesses = [];
+            let evidenceList = [];
+            let articlesList = [];
+            let modifiersList = [];
+            let nextEvidenceId = 1;
+            let nextArticleId = 1;
+            let nextModifierId = 1;
+
+            // Состояние wizard статей
+            let artCurrent = { law: '', severity: 1, verdict: null, role: '', evidenceId: null, lackOfEvidence: false };
+            let artStep = 1;
+
+            // Состояние wizard модификатора
+            let modCurrent = { desc: '', proposedBy: '', group: '', decision: null, appliedArticleIds: [], evidenceId: null, lackOfEvidence: false };
+            let modStep = 1;
+
+            // DOM
+            const witnessInput = document.getElementById('witnessInput');
+            const witnessListEl = document.getElementById('witnessList');
+            const evType = document.getElementById('evType');
+            const evDescription = document.getElementById('evDescription');
+            const evProposed = document.getElementById('evProposed');
+            const evidenceTableBody = document.querySelector('#evidenceTable tbody');
+            const articleTableBody = document.querySelector('#articleTable tbody');
+            const modifierTableBody = document.querySelector('#modifierTable tbody');
+            const caseTitleInput = document.getElementById('caseTitle');
+            const defendantNumberInput = document.getElementById('defendantNumber');
+
+            // Автозаполнение названия дела
+            defendantNumberInput.addEventListener('input', function() {
+                const defNum = this.value.trim();
+                if (defNum && !caseTitleInput.value.trim()) {
+                    caseTitleInput.value = `Дело ${defNum} против Империи`;
+                }
+            });
+
+            // Вспомогательные функции для плейсхолдеров
+            function populateSelect(selectEl, optionsHtml, placeholder) {
+                if (optionsHtml === '') {
+                    selectEl.innerHTML = `<option value="" disabled selected class="placeholder-option">${placeholder}</option>`;
+                } else {
+                    selectEl.innerHTML = optionsHtml;
+                }
+            }
+
+            // ---------- Свидетели ----------
+            function renderWitnesses() {
+                witnessListEl.innerHTML = witnesses.map((w, idx) =>
+                    `<li>${escapeHtml(w)} <button class="remove-btn" onclick="deleteWitness(${idx})">✕</button></li>`
+                ).join('');
+                updateAllDropdowns();
+            }
+
+            window.deleteWitness = function(idx) {
+                witnesses.splice(idx, 1);
+                renderWitnesses();
+            };
+
+            document.getElementById('addWitnessBtn').addEventListener('click', () => {
+                const name = witnessInput.value.trim();
+                if (!name) return;
+                witnesses.push(name);
+                witnessInput.value = '';
+                renderWitnesses();
+            });
+
+            // ---------- Участники и опции ----------
+            function buildProposedOptions() {
+                const pros = document.getElementById('prosecutorNumber').value.trim();
+                const def = document.getElementById('defenseNumber').value.trim();
+                const defd = defendantNumberInput.value.trim();
+                let opts = '';
+                if (pros) opts += `<option>${escapeHtml(pros)} (прокурор)</option>`;
+                if (def) opts += `<option>${escapeHtml(def)} (адвокат)</option>`;
+                if (defd) opts += `<option>${escapeHtml(defd)} (подсудимый)</option>`;
+                witnesses.forEach(w => opts += `<option>${escapeHtml(w)} (свидетель)</option>`);
+                return opts;
+            }
+
+            function buildEvidenceTypeOptions() {
+                let opts = `<option value="">-- Тип --</option>
+                            <option>фото</option>
+                            <option>видео</option>
+                            <option>чистосердечное признание подсудимого</option>`;
+                witnesses.forEach(w => opts += `<option>показания свидетеля ${escapeHtml(w)}</option>`);
+                opts += `<option>другое</option>`;
+                return opts;
+            }
+
+            function updateAllDropdowns() {
+                evType.innerHTML = buildEvidenceTypeOptions();
+                populateSelect(evProposed, buildProposedOptions(), 'Нет доступных участников');
+
+                const pros = document.getElementById('prosecutorNumber').value.trim();
+                const def = document.getElementById('defenseNumber').value.trim();
+                document.getElementById('modPropProsecutor').textContent = pros ? `Прокурор (${pros})` : 'Прокурор';
+                document.getElementById('modPropDefense').textContent = def ? `Адвокат (${def})` : 'Адвокат защиты';
+
+                updateEvidenceSelects();
+                updateModifierEvidenceSelect();
+            }
+
+            ['prosecutorNumber', 'defenseNumber'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateAllDropdowns);
+            });
+            // defendantNumber уже слушается, но нужно и для updateAllDropdowns
+            defendantNumberInput.addEventListener('input', updateAllDropdowns);
+
+            // ---------- Доказательства ----------
+            function renderEvidenceTable() {
+                evidenceTableBody.innerHTML = evidenceList.map(ev => `
+                    <tr>
+                        <td>${escapeHtml(ev.type)}</td>
+                        <td>${escapeHtml(ev.description)}</td>
+                        <td>${escapeHtml(ev.proposedBy)}</td>
+                        <td class="remove-cell"><button class="remove-btn" onclick="deleteEvidence(${ev.id})">✕</button></td>
+                    </tr>
+                `).join('');
+                updateEvidenceSelects();
+                updateModifierEvidenceSelect();
+            }
+
+            window.deleteEvidence = function(id) {
+                const usedInArticles = articlesList.some(a => a.evidenceId === id);
+                const usedInModifiers = modifiersList.some(m => m.evidenceId === id);
+                if ((usedInArticles || usedInModifiers) && !confirm('Доказательство используется. Основания будут сброшены. Продолжить?')) return;
+                evidenceList = evidenceList.filter(e => e.id !== id);
+                articlesList.forEach(a => { if (a.evidenceId === id) { a.evidenceId = null; a.lackOfEvidence = true; } });
+                modifiersList.forEach(m => { if (m.evidenceId === id) { m.evidenceId = null; m.lackOfEvidence = true; } });
+                renderEvidenceTable();
+                renderArticleTable();
+                renderModifierTable();
+            };
+
+            document.getElementById('addEvidenceBtn').addEventListener('click', () => {
+                const type = evType.value;
+                const description = evDescription.value.trim();
+                const proposed = evProposed.value;
+                if (!type || !description || !proposed || evProposed.selectedOptions[0]?.disabled) {
+                    alert('Заполните все поля корректно');
+                    return;
+                }
+                evidenceList.push({ id: nextEvidenceId++, type, description, proposedBy: proposed });
+                evType.selectedIndex = 0;
+                evDescription.value = '';
+                evProposed.selectedIndex = 0;
+                renderEvidenceTable();
+            });
+
+            // ---------- Статьи обвинения ----------
+            function updateEvidenceSelects() {
+                const opts = evidenceList.map(ev => `<option value="${ev.id}">${escapeHtml(ev.type)} – ${escapeHtml(ev.description)}</option>`).join('');
+                populateSelect(document.getElementById('artGuiltyEvidence'), opts, 'Нет доказательств');
+                populateSelect(document.getElementById('artNotGuiltyEvidence'), opts, 'Нет доказательств');
+            }
+
+            function resetArticleWizard() {
+                artStep = 1;
+                artCurrent = { law: '', severity: 1, verdict: null, role: '', evidenceId: null, lackOfEvidence: false };
+                document.getElementById('articleStep1').classList.remove('hidden');
+                document.getElementById('articleStep2').classList.add('hidden');
+                document.getElementById('articleStep3').classList.add('hidden');
+                document.getElementById('articleStepTitle').textContent = 'Шаг 1: Закон и УТ';
+                document.getElementById('artLaw').value = '';
+                document.getElementById('artSeverity').value = '';
+                document.getElementById('artRole').value = '';
+                document.querySelectorAll('input[name="artVerdict"]').forEach(r => r.checked = false);
+                document.querySelectorAll('input[name="artNotGuilty"]').forEach(r => r.checked = false);
+            }
+
+            function showArticleStep(step) {
+                document.getElementById('articleStep1').classList.add('hidden');
+                document.getElementById('articleStep2').classList.add('hidden');
+                document.getElementById('articleStep3').classList.add('hidden');
+                document.getElementById('articleStepTitle').textContent = step === 1 ? 'Шаг 1: Закон и УТ' : (step === 2 ? 'Шаг 2: Вердикт и роль' : 'Шаг 3: Основание');
+                if (step === 1) document.getElementById('articleStep1').classList.remove('hidden');
+                if (step === 2) document.getElementById('articleStep2').classList.remove('hidden');
+                if (step === 3) {
+                    document.getElementById('articleStep3').classList.remove('hidden');
+                    if (artCurrent.verdict === 'guilty') {
+                        document.getElementById('artGuiltyReason').classList.remove('hidden');
+                        document.getElementById('artNotGuiltyReason').classList.add('hidden');
+                    } else {
+                        document.getElementById('artGuiltyReason').classList.add('hidden');
+                        document.getElementById('artNotGuiltyReason').classList.remove('hidden');
+                        if (artCurrent.lackOfEvidence) {
+                            document.querySelector('input[name="artNotGuilty"][value="lack"]').checked = true;
+                        } else {
+                            document.querySelector('input[name="artNotGuilty"][value="evidence"]').checked = true;
+                        }
+                        document.getElementById('artNotGuiltyEvidence').classList.toggle('hidden', artCurrent.lackOfEvidence);
+                    }
+                }
+                artStep = step;
+            }
+
+            document.getElementById('artNextTo2').addEventListener('click', () => {
+                const law = document.getElementById('artLaw').value.trim();
+                const severity = parseInt(document.getElementById('artSeverity').value, 10);
+                if (!law || isNaN(severity) || severity < 1) {
+                    alert('Введите закон и УТ');
+                    return;
+                }
+                artCurrent.law = law;
+                artCurrent.severity = severity;
+                showArticleStep(2);
+            });
+            document.getElementById('artBack1').addEventListener('click', () => showArticleStep(1));
+            document.getElementById('artNextTo3').addEventListener('click', () => {
+                const verdictRadio = document.querySelector('input[name="artVerdict"]:checked');
+                if (!verdictRadio) { alert('Выберите вердикт'); return; }
+                artCurrent.verdict = verdictRadio.value;
+                artCurrent.role = document.getElementById('artRole').value;
+                artCurrent.evidenceId = null;
+                artCurrent.lackOfEvidence = false;
+                showArticleStep(3);
+            });
+            document.getElementById('artBack2').addEventListener('click', () => showArticleStep(2));
+            document.getElementById('addArticleBtn').addEventListener('click', () => {
+                if (artCurrent.verdict === 'guilty') {
+                    const evId = document.getElementById('artGuiltyEvidence').value;
+                    if (!evId || document.getElementById('artGuiltyEvidence').selectedOptions[0]?.disabled) {
+                        alert('Выберите доказательство');
+                        return;
+                    }
+                    artCurrent.evidenceId = parseInt(evId, 10);
+                    artCurrent.lackOfEvidence = false;
+                } else {
+                    const reason = document.querySelector('input[name="artNotGuilty"]:checked');
+                    if (!reason) { alert('Выберите основание'); return; }
+                    if (reason.value === 'lack') {
+                        artCurrent.lackOfEvidence = true;
+                        artCurrent.evidenceId = null;
+                    } else {
+                        const evId = document.getElementById('artNotGuiltyEvidence').value;
+                        if (!evId || document.getElementById('artNotGuiltyEvidence').selectedOptions[0]?.disabled) {
+                            alert('Выберите доказательство');
+                            return;
+                        }
+                        artCurrent.evidenceId = parseInt(evId, 10);
+                        artCurrent.lackOfEvidence = false;
+                    }
+                }
+                articlesList.push({
+                    id: nextArticleId++,
+                    law: artCurrent.law,
+                    severity: artCurrent.severity,
+                    verdict: artCurrent.verdict,
+                    role: artCurrent.role,
+                    evidenceId: artCurrent.evidenceId,
+                    lackOfEvidence: artCurrent.lackOfEvidence
+                });
+                resetArticleWizard();
+                renderArticleTable();
+            });
+
+            document.getElementById('articleStep3').addEventListener('change', (e) => {
+                if (e.target.name === 'artNotGuilty') {
+                    document.getElementById('artNotGuiltyEvidence').classList.toggle('hidden', e.target.value === 'lack');
+                }
+            });
+
+            function renderArticleTable() {
+                articleTableBody.innerHTML = articlesList.map((a, idx) => {
+                    let basis = '';
+                    if (a.verdict === 'guilty') {
+                        const ev = evidenceList.find(e => e.id === a.evidenceId);
+                        basis = ev ? `${ev.type} – ${ev.description}` : '?';
+                    } else {
+                        basis = a.lackOfEvidence ? 'Отсутствие доказательств' : (evidenceList.find(e => e.id === a.evidenceId) || {}).type + ' – ' + (evidenceList.find(e => e.id === a.evidenceId) || {}).description;
+                    }
+                    return `<tr>
+                        <td>${idx+1}</td>
+                        <td>${escapeHtml(a.law)}</td>
+                        <td>${a.severity}</td>
+                        <td>${escapeHtml(a.role || '-')}</td>
+                        <td>${a.verdict === 'guilty' ? 'Виновен' : 'Невиновен'}</td>
+                        <td>${basis}</td>
+                        <td class="remove-cell"><button class="remove-btn" onclick="deleteArticle(${a.id})">✕</button></td>
+                    </tr>`;
+                }).join('');
+                updateModifierArticleCheckboxes();
+            }
+
+            window.deleteArticle = function(id) {
+                if (modifiersList.some(m => m.appliedArticleIds.includes(id)) && !confirm('Статья используется в модификаторах. Удалить?')) return;
+                articlesList = articlesList.filter(a => a.id !== id);
+                modifiersList.forEach(m => m.appliedArticleIds = m.appliedArticleIds.filter(aid => aid !== id));
+                renderArticleTable();
+                renderModifierTable();
+            };
+
+            // ---------- Модификаторы ----------
+            function updateModifierArticleCheckboxes() {
+                const container = document.getElementById('modArticleCheckboxes');
+                if (articlesList.length === 0) {
+                    container.innerHTML = '<span class="placeholder-option">Нет обвинений</span>';
+                } else {
+                    container.innerHTML = articlesList.map(a =>
+                        `<label style="display:block; margin:2px 0;"><input type="checkbox" value="${a.id}" ${modCurrent.appliedArticleIds.includes(a.id) ? 'checked' : ''}> ${escapeHtml(a.law)}</label>`
+                    ).join('');
+                }
+            }
+
+            function updateModifierEvidenceSelect() {
+                const opts = evidenceList.map(ev => `<option value="${ev.id}">${escapeHtml(ev.type)} – ${escapeHtml(ev.description)}</option>`).join('');
+                populateSelect(document.getElementById('modReasonEvidence'), opts, 'Нет доказательств');
+            }
+
+            function buildModReasonBlock(decision) {
+                const block = document.getElementById('modReasonBlock');
+                if (decision === 'accepted') {
+                    block.innerHTML = `
+                        <label>Основание: на основании доказательства</label>
+                        <select id="modReasonEvidence" style="margin:0 0.5rem"></select>
+                    `;
+                } else { // rejected
+                    block.innerHTML = `
+                        <label>Основание:</label>
+                        <label><input type="radio" name="modReason" value="lack"> Ввиду отсутствия доказательств</label>
+                        <select id="modReasonEvidence" style="margin:0 0.5rem"></select>
+                        <label><input type="radio" name="modReason" value="evidence"> На основании доказательства</label>
+                    `;
+                }
+                updateModifierEvidenceSelect();
+                // обработчик для скрытия селекта при выборе lack (только для rejected)
+                if (decision === 'rejected') {
+                    document.getElementById('modReasonBlock').addEventListener('change', (e) => {
+                        if (e.target.name === 'modReason') {
+                            document.getElementById('modReasonEvidence').classList.toggle('hidden', e.target.value === 'lack');
+                        }
+                    });
+                }
+            }
+
+            function resetModifierWizard() {
+                modStep = 1;
+                modCurrent = { desc: '', proposedBy: '', group: '', decision: null, appliedArticleIds: [], evidenceId: null, lackOfEvidence: false };
+                document.getElementById('modStep1').classList.remove('hidden');
+                document.getElementById('modStep2').classList.add('hidden');
+                document.getElementById('modStep3').classList.add('hidden');
+                document.getElementById('modStepTitle').textContent = 'Шаг 1: Данные модификатора';
+                document.getElementById('modDesc').value = '';
+                document.getElementById('modProposedBy').value = '';
+                document.getElementById('modGroup').value = '';
+                document.querySelectorAll('input[name="modDecision"]').forEach(r => r.checked = false);
+                document.querySelectorAll('input[name="modReason"]').forEach(r => r.checked = false);
+            }
+
+            function showModStep(step) {
+                document.getElementById('modStep1').classList.add('hidden');
+                document.getElementById('modStep2').classList.add('hidden');
+                document.getElementById('modStep3').classList.add('hidden');
+                if (step === 1) {
+                    document.getElementById('modStep1').classList.remove('hidden');
+                    document.getElementById('modStepTitle').textContent = 'Шаг 1: Данные модификатора';
+                } else if (step === 2) {
+                    document.getElementById('modStep2').classList.remove('hidden');
+                    document.getElementById('modStepTitle').textContent = 'Шаг 2: Решение';
+                } else if (step === 3) {
+                    document.getElementById('modStep3').classList.remove('hidden');
+                    const showArticles = modCurrent.decision === 'accepted' && modCurrent.group === 'A';
+                    document.getElementById('modArticleCheckboxesWrapper').classList.toggle('hidden', !showArticles);
+                    if (showArticles) updateModifierArticleCheckboxes();
+                    buildModReasonBlock(modCurrent.decision);
+                    document.getElementById('modStepTitle').textContent = 'Шаг 3: Основание';
+                }
+                modStep = step;
+            }
+
+            document.getElementById('modNextTo2').addEventListener('click', () => {
+                modCurrent.desc = document.getElementById('modDesc').value.trim();
+                modCurrent.proposedBy = document.getElementById('modProposedBy').value;
+                modCurrent.group = document.getElementById('modGroup').value;
+                if (!modCurrent.desc || !modCurrent.proposedBy || !modCurrent.group) {
+                    alert('Заполните все поля');
+                    return;
+                }
+                showModStep(2);
+            });
+            document.getElementById('modBack1').addEventListener('click', () => showModStep(1));
+            document.getElementById('modNextTo3').addEventListener('click', () => {
+                const dec = document.querySelector('input[name="modDecision"]:checked');
+                if (!dec) { alert('Выберите решение'); return; }
+                modCurrent.decision = dec.value;
+                modCurrent.appliedArticleIds = [];
+                modCurrent.evidenceId = null;
+                modCurrent.lackOfEvidence = false;
+                showModStep(3);
+            });
+            document.getElementById('modBack2').addEventListener('click', () => showModStep(2));
+
+            document.getElementById('addModifierBtn').addEventListener('click', () => {
+                if (modCurrent.decision === 'accepted' && modCurrent.group === 'A') {
+                    const checked = document.querySelectorAll('#modArticleCheckboxes input[type="checkbox"]:checked');
+                    if (checked.length === 0) {
+                        alert('Выберите хотя бы одну статью');
+                        return;
+                    }
+                    modCurrent.appliedArticleIds = Array.from(checked).map(cb => parseInt(cb.value, 10));
+                }
+
+                // Основание
+                if (modCurrent.decision === 'accepted') {
+                    const evId = document.getElementById('modReasonEvidence').value;
+                    if (!evId || document.getElementById('modReasonEvidence').selectedOptions[0]?.disabled) {
+                        alert('Выберите доказательство');
+                        return;
+                    }
+                    modCurrent.evidenceId = parseInt(evId, 10);
+                    modCurrent.lackOfEvidence = false;
+                } else { // rejected
+                    const reasonRadio = document.querySelector('input[name="modReason"]:checked');
+                    if (!reasonRadio) { alert('Выберите основание'); return; }
+                    if (reasonRadio.value === 'lack') {
+                        modCurrent.lackOfEvidence = true;
+                        modCurrent.evidenceId = null;
+                    } else {
+                        const evId = document.getElementById('modReasonEvidence').value;
+                        if (!evId || document.getElementById('modReasonEvidence').selectedOptions[0]?.disabled) {
+                            alert('Выберите доказательство');
+                            return;
+                        }
+                        modCurrent.evidenceId = parseInt(evId, 10);
+                        modCurrent.lackOfEvidence = false;
+                    }
+                }
+
+                modifiersList.push({
+                    id: nextModifierId++,
+                    desc: modCurrent.desc,
+                    proposedBy: modCurrent.proposedBy,
+                    group: modCurrent.group,
+                    decision: modCurrent.decision,
+                    appliedArticleIds: modCurrent.appliedArticleIds.slice(),
+                    evidenceId: modCurrent.evidenceId,
+                    lackOfEvidence: modCurrent.lackOfEvidence
+                });
+                resetModifierWizard();
+                renderModifierTable();
+            });
+
+            function renderModifierTable() {
+                modifierTableBody.innerHTML = modifiersList.map(m => {
+                    let applied = m.decision === 'accepted' && m.group === 'A' ? m.appliedArticleIds.map(id => (articlesList.find(a => a.id === id) || {}).law || '?').join(', ') : '-';
+                    let basis = m.lackOfEvidence ? 'Отсутствие доказательств' : (evidenceList.find(e=>e.id===m.evidenceId) || {}).type + ' – ' + (evidenceList.find(e=>e.id===m.evidenceId) || {}).description;
+                    return `<tr>
+                        <td>${escapeHtml(m.desc)}</td>
+                        <td>${escapeHtml(m.proposedBy)}</td>
+                        <td>${m.group}</td>
+                        <td>${m.decision === 'accepted' ? 'Принят' : 'Отклонён'}</td>
+                        <td>${applied}</td>
+                        <td>${basis}</td>
+                        <td class="remove-cell"><button class="remove-btn" onclick="deleteModifier(${m.id})">✕</button></td>
+                    </tr>`;
+                }).join('');
+            }
+
+            window.deleteModifier = function(id) {
+                modifiersList = modifiersList.filter(m => m.id !== id);
+                renderModifierTable();
+            };
+
+            // ---------- Генерация TXT ----------
+            document.getElementById('generateBtn').addEventListener('click', () => {
+                const caseTitle = caseTitleInput.value.trim();
+                const judgeNum = document.getElementById('judgeNumber').value.trim();
+                if (!caseTitle || !judgeNum) { alert('Введите название дела и номер судьи'); return; }
+                if (articlesList.length === 0) { alert('Добавьте хотя бы одно обвинение'); return; }
+                const totalSev = document.getElementById('totalSeverity').value;
+                const punishment = document.getElementById('punishment').value.trim();
+                if (!punishment) { alert('Укажите наказание'); return; }
+
+                let report = `СУДЕБНЫЙ ОТЧЁТ ИМПЕРИИ\n`;
+                report += `Дата: ${new Date().toLocaleDateString()}\n`;
+                report += `Дело: ${caseTitle}\n`;
+                report += `Судья №: ${judgeNum}\n`;
+                report += `Прокурор №: ${document.getElementById('prosecutorNumber').value.trim() || '-'}\n`;
+                report += `Адвокат №: ${document.getElementById('defenseNumber').value.trim() || '-'}\n`;
+                report += `Подсудимый №: ${defendantNumberInput.value.trim() || '-'}\n`;
+                report += `Свидетели: ${witnesses.join(', ') || '-'}\n\n`;
+
+                report += `ДОКАЗАТЕЛЬСТВА:\n`;
+                evidenceList.forEach(ev => report += `  ${ev.type} – ${ev.description} | Предложил: ${ev.proposedBy}\n`);
+                report += `\nОБВИНЕНИЯ:\n`;
+                articlesList.forEach((a, i) => {
+                    report += `  ${i+1}. ${a.law} (УТ ${a.severity})`;
+                    if (a.role) report += ` [${a.role}]`;
+                    report += `\n     Вердикт: ${a.verdict === 'guilty' ? 'ВИНОВЕН' : 'НЕВИНОВЕН'}`;
+                    if (a.verdict === 'guilty') {
+                        const ev = evidenceList.find(e => e.id === a.evidenceId);
+                        report += `\n     Основание: ${ev ? ev.type + ' – ' + ev.description : '?'}`;
+                    } else {
+                        report += `\n     Основание: ${a.lackOfEvidence ? 'ввиду отсутствия доказательств' : (evidenceList.find(e=>e.id===a.evidenceId) || {}).type + ' – ' + (evidenceList.find(e=>e.id===a.evidenceId) || {}).description}`;
+                    }
+                    report += `\n`;
+                });
+
+                report += `\nМОДИФИКАТОРЫ:\n`;
+                if (modifiersList.length === 0) report += `  (нет)\n`;
+                else modifiersList.forEach(m => {
+                    report += `  ${m.desc} (группа ${m.group}) от ${m.proposedBy} - ${m.decision === 'accepted' ? 'ПРИНЯТ' : 'ОТКЛОНЁН'}`;
+                    if (m.decision === 'accepted' && m.group === 'A') {
+                        const names = m.appliedArticleIds.map(id => (articlesList.find(a=>a.id===id) || {}).law || '?').join(', ');
+                        report += `\n     Применён к: ${names}`;
+                    }
+                    const basis = m.lackOfEvidence ? 'ввиду отсутствия доказательств' : (evidenceList.find(e=>e.id===m.evidenceId) || {}).type + ' – ' + (evidenceList.find(e=>e.id===m.evidenceId) || {}).description;
+                    report += `\n     Основание: ${basis}\n`;
+                });
+
+                report += `\nИТОГОВОЕ РЕШЕНИЕ:\n`;
+                report += `Суммарный уровень тяжести: ${totalSev}\n`;
+                report += `Наказание: ${punishment}\n`;
+
+                const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Отчёт_${caseTitle.replace(/\s/g, '_')}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            function escapeHtml(text) {
+                const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+                return String(text).replace(/[&<>"']/g, m => map[m]);
+            }
+
+            // Инициализация
+            renderWitnesses();
+            renderEvidenceTable();
+            renderArticleTable();
+            renderModifierTable();
+            updateAllDropdowns();
+        })();
+    </script>
+</body>
+</html>
